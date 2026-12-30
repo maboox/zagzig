@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7fd6d8">
+<meta name="description" content="زاگ‌زیگ · ZagZig – بازی مسیر زیگزاگی با حالت چندنفره‌ی زنده بدون سرور | Isometric zigzag runner with live serverless multiplayer">
+<title>زاگ‌زیگ · ZagZig</title>
+<style>@font-face{font-family:Vazirmatn;src:url(fonts/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="score">0</div>
+  <div id="gems"><span class="gem-ico"></span><b id="gemCount">0</b></div>
+  <div id="combo" class="hidden"></div>
+  <div id="board" class="hidden"></div>
+  <button id="pauseBtn" class="icon-btn" aria-label="pause">II</button>
+</div>
+<div id="toast" class="hidden"></div>
+<div id="countdown" class="hidden"></div>
+
+<!-- MENU -->
+<div id="menu" class="screen">
+  <div class="logo"><span data-t="ZAG">ZAG</span><span data-t="ZIG">ZIG</span></div>
+  <div class="tap" data-t="TAP TO PLAY">TAP TO PLAY</div>
+  <div class="stats">
+    <div><span data-t="BEST">BEST</span> <b id="bestTxt">0</b></div>
+    <div><span class="gem-ico"></span> <b id="menuGems">0</b></div>
+    <div><span data-t="GAMES">GAMES</span> <b id="gamesTxt">0</b></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="dailyBtn" data-t="🗓️ DAILY">🗓️ DAILY</button>
+    <button class="btn" id="mpBtn" data-t="👥 MULTIPLAYER">👥 MULTIPLAYER</button>
+  </div>
+  <div class="row">
+    <button class="btn small" id="skinsBtn" data-t="🎨 BALLS">🎨 BALLS</button>
+    <button class="btn small" id="soundBtn">🔊</button>
+    <button class="btn small" id="helpBtn">?</button>
+    <button class="btn small" id="langBtn">EN</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="over" class="screen hidden">
+  <div class="title" data-t="GAME OVER">GAME OVER</div>
+  <div class="card">
+    <div class="mode" id="overMode"></div>
+    <div class="big-row">
+      <div><small data-t="SCORE">SCORE</small><b id="overScore">0</b></div>
+      <div><small data-t="BEST">BEST</small><b id="overBest">0</b></div>
+    </div>
+    <div class="sub-row"><span class="gem-ico"></span> +<b id="overGems">0</b> &nbsp;·&nbsp; <span data-t="PERFECT">PERFECT</span> <b id="overPerfect">0</b></div>
+    <div id="newBest" class="hidden" data-t="NEW BEST!">NEW BEST!</div>
+    <div id="results" class="hidden"></div>
+  </div>
+  <div class="row">
+    <button class="btn primary" id="retryBtn" data-t="↻ RETRY">↻ RETRY</button>
+    <button class="btn" id="homeBtn" data-t="⌂ HOME">⌂ HOME</button>
+    <button class="btn" id="shareBtn" data-t="↗ SHARE">↗ SHARE</button>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="screen hidden">
+  <div class="title" data-t="PAUSED">PAUSED</div>
+  <div class="row">
+    <button class="btn primary" id="resumeBtn" data-t="▶ RESUME">▶ RESUME</button>
+    <button class="btn" id="quitBtn" data-t="⌂ HOME">⌂ HOME</button>
+  </div>
+</div>
+
+<!-- SKINS -->
+<div id="skins" class="screen hidden">
+  <div class="title" data-t="BALLS">BALLS</div>
+  <div class="sub-row"><span class="gem-ico"></span> <b id="skinGems">0</b></div>
+  <div id="skinGrid"></div>
+  <button class="btn" data-close data-t="✕ CLOSE">✕ CLOSE</button>
+</div>
+
+<!-- MULTIPLAYER -->
+<div id="mp" class="screen hidden">
+  <div class="title" data-t="MULTIPLAYER">MULTIPLAYER</div>
+  <div class="card">
+    <label><span data-t="NAME">NAME</span> <input id="nameInput" maxlength="12" autocomplete="off"></label>
+    <div id="mpEntry">
+      <button class="btn primary wide" id="createBtn" data-t="＋ CREATE ROOM">＋ CREATE ROOM</button>
+      <div class="join-row">
+        <input id="codeInput" maxlength="6" placeholder="CODE" data-tp="CODE" autocomplete="off">
+        <button class="btn" id="joinBtn" data-t="JOIN">JOIN</button>
+      </div>
+    </div>
+    <div id="mpLobby" class="hidden">
+      <div class="room-code"><span data-t="ROOM">ROOM</span> <b id="roomCode">-----</b></div>
+      <div class="join-row">
+        <input id="roomLink" readonly>
+        <button class="btn" id="copyBtn" data-t="COPY">COPY</button>
+      </div>
+      <div id="mpStatus" data-t="Connecting…">Connecting…</div>
+      <ul id="playerList"></ul>
+      <button class="btn primary wide" id="startRaceBtn" data-t="▶ START RACE">▶ START RACE</button>
+      <button class="btn small wide" id="leaveBtn" data-t="LEAVE ROOM">LEAVE ROOM</button>
+    </div>
+  </div>
+  <button class="btn" data-close data-t="✕ CLOSE">✕ CLOSE</button>
+</div>
+
+<!-- HELP -->
+<div id="help" class="screen hidden">
+  <div class="title" data-t="HOW TO PLAY">HOW TO PLAY</div>
+  <div class="card help-text">
+    <p data-th="help1">هر بار که روی صفحه بزنی (یا Space/کلیک)، توپ جهتش رو عوض می‌کنه. نذار از مسیر بیفته!</p>
+    <p data-th="help2">هر تغییر جهت = ۱ امتیاز · هر الماس = ۲ امتیاز. اگه دقیقاً وسط کاشی بپیچی <b>PERFECT</b> می‌گیری و کمبو بالا می‌ره.</p>
+    <p data-th="help3">با الماس‌ها توپ‌های جدید باز کن. حالت <b>DAILY</b> برای همه‌ی دنیا یه مسیر یکسان داره.</p>
+    <p data-th="help4"><b>MULTIPLAYER</b>: یه اتاق بساز، لینکش رو بفرست، همه روی یک مسیر یکسان زنده مسابقه می‌دید (اتصال مستقیم مرورگر به مرورگر).</p>
+  </div>
+  <button class="btn" data-close data-t="✕ CLOSE">✕ CLOSE</button>
+</div>
+
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
