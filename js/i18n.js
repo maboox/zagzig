@@ -24,7 +24,7 @@ const EN = {
   'help4': '<b>MULTIPLAYER</b>: create a room, send the link and race live on the same path (direct browser-to-browser connection).',
   'share': 'I scored {s} in ZagZig{d}! Can you beat me?', 'shareDaily': ' (daily challenge)',
 };
-let lang = localStorage.getItem('zagzig_lang') || 'fa';
+let lang = localStorage.getItem('zagzig_lang') || 'en';
 export const LANG = () => lang;
 export const T = s => (lang === 'fa' ? (FA[s] ?? s) : (EN[s] ?? s));
 export const N = v => (lang === 'fa' ? String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]) : String(v));
